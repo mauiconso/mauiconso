@@ -1,0 +1,35 @@
+name: Song sao
+
+on:
+  schedule:
+    - cron: "10 17 * * *" # 0 giờ 10 phút mỗi ngày, giờ Việt Nam
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["song-sao/**", ".github/workflows/song-sao.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  ve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ve tranh moi
+        run: node song-sao/ve.mjs ra
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TEN: ${{ github.repository_owner }}
+      - name: Dua len nhanh song-sao (chi giu ban moi nhat)
+        run: |
+          cd ra
+          git init -q -b song-sao
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "Song sao hom nay"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" song-sao
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
